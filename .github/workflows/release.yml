@@ -2,9 +2,10 @@ name: Release
 
 # En release görs genom att lägga till docs/releases/vX.Y.Z.md (release-texten) och höja
 # versionName/versionCode i app/build.gradle.kts. Flödet bygger APK:n, skapar releasen
-# vX.Y.Z och bifogar APK:n. Att ändra en befintlig notes-fil uppdaterar releasen.
+# vX.Y.Z och bifogar APK:n. Körs bara på main. Att ändra en befintlig notes-fil uppdaterar releasen.
 on:
   push:
+    branches: [main]
     paths:
       - 'docs/releases/v*.md'
   workflow_dispatch:

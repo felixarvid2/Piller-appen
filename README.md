@@ -1,68 +1,90 @@
 # Piller-appen
 
-En enkel Android-app som håller koll på när du tog en förkylningsmedicin och säger till
-med en notis när du får ta den igen.
+[![Bygg APK](https://github.com/felixarvid2/Piller-appen/actions/workflows/build.yml/badge.svg)](https://github.com/felixarvid2/Piller-appen/actions/workflows/build.yml)
+[![Senaste release](https://img.shields.io/github/v/release/felixarvid2/Piller-appen)](https://github.com/felixarvid2/Piller-appen/releases/latest)
 
-- **Paracetamol** (Alvedon, Panodil m.fl.): minst 4 h mellan doser, högst 4 doser per dygn.
-- **Ipren** (ibuprofen): minst 4 h mellan doser, högst 3 doser à 400 mg (1200 mg) per dygn.
-- Lägg till egna mediciner (t.ex. nässpray) med eget intervall och egen dygnsgräns.
+En liten Android-app för när du är förkyld och inte minns när du tog den senaste Alvedonen.
+Tryck på medicinen du tog. Appen visar hur länge du ska vänta och skickar en notis när du får ta
+den igen.
 
-Värdena är allmänna riktlinjer för vuxna enligt bipacksedlarna (4–6 h mellan doserna).
-Följ alltid bipacksedeln eller det din läkare sagt. Du kan ändra tiderna för varje medicin i appen.
+**[Ladda ner Piller-appen.apk](https://github.com/felixarvid2/Piller-appen/releases/latest/download/Piller-appen.apk)** (Android 8.0 eller senare)
 
-## Så fungerar det
+## Det här gör appen
 
-1. Tryck **Jag tog en nu** på medicinen du tog (eller **Annan tid** om du glömde registrera den).
-2. Kortet visar hur länge du ska vänta och vilken tid du kan ta nästa dos.
-   Dygnsgränsen räknas med: har du tagit max antal doser senaste 24 h visas när den äldsta dosen
-   har fallit ur fönstret.
-3. När väntetiden är slut kommer en notis: *”Nu kan du ta Paracetamol igen”*.
-4. Tar du en dos för tidigt varnar appen innan den registreras. Ångra går att göra direkt i
-   snackbaren, via ⋮ på kortet eller i historiken.
+- **Ett tryck per dos.** Varje medicin har ett eget kort med knappen *Jag tog en nu*. Glömde du
+  registrera dosen väljer du *Annan tid* och ställer in klockslaget.
+- **Nedräkning.** Kortet visar *Kan tas nu* i grönt eller till exempel *Vänta 2 h 14 min* och
+  *Kan tas igen kl 15:42* i orange med en förloppsstapel.
+- **Dygnsgräns.** Appen räknar hur många doser du tagit de senaste 24 timmarna. Efter fyra
+  paracetamol visar den när den äldsta dosen är ett dygn gammal, även om 4 timmar redan har gått.
+- **Notis.** När väntetiden är slut kommer *Nu kan du ta Paracetamol igen*. Larmet är exakt och
+  fungerar när telefonen sover. Efter en omstart läggs larmen tillbaka. En notis som missades
+  medan telefonen var avstängd visas i efterhand (upp till 12 timmar).
+- **Varning.** Försöker du registrera en dos för tidigt frågar appen först. En dos du registrerat
+  av misstag kan du ångra direkt i rutan längst ner, via ⋮ på kortet eller i historiken.
+- **Egna mediciner.** Lägg till nässpray, hostmedicin eller något annat med egen väntetid och egen
+  dygnsgräns. Tiderna för Paracetamol och Ipren går också att ändra.
+- **Uppdateringar.** Vid varje start frågar appen GitHub efter senaste releasen. Finns en nyare
+  version visas en ruta med knappen *Ladda ner*.
 
-Notiserna läggs om automatiskt efter omstart av telefonen. All data sparas bara lokalt på telefonen.
+All data stannar på telefonen. Appen använder internet bara för att leta efter nya versioner.
+
+## Förinlagda mediciner
+
+| Medicin | Minst mellan doser | Högst per dygn |
+|---|---|---|
+| Paracetamol (Alvedon, Panodil) | 4 h | 4 doser, 4 g |
+| Ipren (ibuprofen) | 4 h | 3 doser à 400 mg, 1200 mg |
+
+Tiderna gäller vuxna och kommer från bipacksedlarna på FASS. Där står 4–6 timmar mellan doserna
+och appen använder den kortaste tiden. Vill du hellre ha 6 timmar ändrar du det under ⋮ →
+*Ändra tider*. Följ alltid bipacksedeln eller det din läkare har sagt. Appen ersätter ingen
+medicinsk rådgivning.
+
+Källor: [Ipren, produktresumé (Läkemedelsverket)](https://docetp.mpa.se/LMF/Ipren%20film-coated%20tablet%20SmPC_09001bee807a4bcf.pdf),
+[Alvedon, bipacksedel (FASS)](https://fass.se/product/19581115000027/pl).
 
 ## Installera
 
-1. Öppna senaste releasen på telefonen:
-   <https://github.com/felixarvid2/Piller-appen/releases/latest/download/Piller-appen.apk>
-   (eller fliken **Releases** i repot).
-2. Öppna APK-filen och tillåt installation från okänd källa.
-3. Tillåt notiser när appen frågar.
+1. Öppna länken till [Piller-appen.apk](https://github.com/felixarvid2/Piller-appen/releases/latest/download/Piller-appen.apk)
+   på telefonen.
+2. Öppna den nedladdade filen. Första gången frågar Android om webbläsaren får installera appar
+   från okända källor. Svara ja.
+3. Starta appen och tillåt notiser.
 
-Android 8.0 eller senare krävs.
+Nya versioner installeras ovanpå den gamla. Historiken och dina egna mediciner finns kvar.
 
-## Uppdateringar
+## Utveckling
 
-Appen frågar GitHub efter senaste releasen varje gång den startar. Du kan också välja
-**⋮ → Sök efter uppdatering**. Finns en nyare version visas en ruta med knappen **Ladda ner**.
-Öppna den nedladdade filen så installeras den ovanpå den gamla versionen, och historiken finns kvar.
-
-## Göra en release
-
-1. Höj `versionName` (och `versionCode`) i `app/build.gradle.kts`.
-2. Lägg till `docs/releases/vX.Y.Z.md` med vad som är nytt.
-3. Pusha. Arbetsflödet *Release* kör testerna, bygger APK:n, skapar releasen `vX.Y.Z` och bifogar
-   `Piller-appen.apk`. Om du ändrar en befintlig notes-fil uppdateras den releasen.
-
-## Bygga själv
+Appen är skriven i Kotlin med Jetpack Compose och Material 3. Den behöver inga andra bibliotek än
+AndroidX.
 
 ```
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-APK:n hamnar i `app/build/outputs/apk/release/app-release.apk`. Den är signerad med
-`app/debug.keystore` (lösenord `android`), en nyckel som bara används för den här appen. Alla
-byggen signeras med samma nyckel, så en ny version kan installeras ovanpå den gamla utan att
-historiken försvinner.
-
-## Kod
+APK-filen hamnar i `app/build/outputs/apk/release/app-release.apk`. Alla byggen signeras med
+`app/debug.keystore` (lösenord `android`). Med samma nyckel överallt går en ny version att
+installera över en gammal. Eftersom repot är publikt skyddar nyckeln inte mot att någon annan bygger
+en app med samma signatur.
 
 | Fil | Innehåll |
 |---|---|
-| `DoseLogic.kt` | Beräknar nästa tillåtna tid (intervall + dygnsgräns) och varningar |
-| `Store.kt` | Sparar mediciner och doser, standardmediciner |
-| `Reminders.kt` | Larm (AlarmManager), notiser, omschemaläggning efter omstart |
-| `MainActivity.kt` | Gränssnittet (Jetpack Compose, Material 3) |
-| `Updates.kt` | Kollar senaste releasen på GitHub |
-| `Format.kt` | Tider och tidslängder på svenska |
+| `DoseLogic.kt` | Nästa tillåtna tid (intervall och dygnsgräns) och varningar |
+| `Store.kt` | Sparar mediciner och doser, standardmedicinerna |
+| `Reminders.kt` | Larm via AlarmManager, notiser, omstart |
+| `Updates.kt` | Hämtar senaste releasen från GitHub och jämför versioner |
+| `MainActivity.kt` | Gränssnittet |
+| `Format.kt` | Klockslag och tidslängder på svenska |
+
+Testerna ligger i `app/src/test` och körs vid varje push av arbetsflödet *Bygg APK*.
+
+## Göra en release
+
+1. Höj `versionName` och `versionCode` i `app/build.gradle.kts`.
+2. Skriv vad som är nytt i `docs/releases/vX.Y.Z.md`, till exempel `docs/releases/v1.1.0.md`.
+3. Pusha till `main`.
+
+Arbetsflödet *Release* kör då testerna, bygger APK-filen och skapar releasen `vX.Y.Z` med
+`Piller-appen.apk` bifogad. Stämmer inte `versionName` med filnamnet avbryts det. Ändrar du en
+befintlig notes-fil uppdateras den releasen. Appen hittar den nya versionen nästa gång den startar.
