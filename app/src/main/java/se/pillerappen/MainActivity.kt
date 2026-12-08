@@ -1,6 +1,8 @@
 package se.pillerappen
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -130,6 +132,26 @@ fun PillerApp(store: Store) {
         }
     }
 
+    val currentVersion = remember { Updates.currentVersion(ctx) }
+    var update by remember { mutableStateOf<Updates.Release?>(null) }
+    var appMenuOpen by remember { mutableStateOf(false) }
+
+    fun checkForUpdate(manual: Boolean) {
+        scope.launch {
+            try {
+                val latest = Updates.fetchLatest()
+                if (Updates.isNewer(latest.version, currentVersion)) {
+                    update = latest
+                } else if (manual) {
+                    snackbar.showSnackbar("Du har senaste versionen ($currentVersion)")
+                }
+            } catch (e: Exception) {
+                if (manual) snackbar.showSnackbar("Kunde inte nå GitHub. Kontrollera internetanslutningen.")
+            }
+        }
+    }
+    LaunchedEffect(Unit) { checkForUpdate(manual = false) }
+
     fun refresh() {
         meds = store.medicines()
         doses = store.doses()
@@ -167,7 +189,29 @@ fun PillerApp(store: Store) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Piller-appen") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Piller-appen") },
+                actions = {
+                    Box {
+                        IconButton(onClick = { appMenuOpen = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Meny")
+                        }
+                        DropdownMenu(expanded = appMenuOpen, onDismissRequest = { appMenuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Sök efter uppdatering") },
+                                onClick = { appMenuOpen = false; checkForUpdate(manual = true) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Version $currentVersion") },
+                                enabled = false,
+                                onClick = {},
+                            )
+                        }
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { editing = Medicine(id = "", name = "", intervalMinutes = 4 * 60, maxPerDay = 0) },
@@ -185,6 +229,18 @@ fun PillerApp(store: Store) {
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            update?.let { rel ->
+                item(key = "update") {
+                    UpdateCard(
+                        release = rel,
+                        currentVersion = currentVersion,
+                        onDownload = {
+                            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rel.apkUrl)))
+                        },
+                        onLater = { update = null },
+                    )
+                }
+            }
             items(meds, key = { it.id }) { med ->
                 MedicineCard(
                     med = med, doses = doses, now = now,
@@ -307,6 +363,44 @@ fun PillerApp(store: Store) {
             },
             dismissButton = { TextButton(onClick = { deletingDose = null }) { Text("Avbryt") } },
         )
+    }
+}
+
+@Composable
+private fun UpdateCard(
+    release: Updates.Release,
+    currentVersion: String,
+    onDownload: () -> Unit,
+    onLater: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Ny version ${release.version} finns", style = MaterialTheme.typography.titleMedium)
+            Text("Du har version $currentVersion.", style = MaterialTheme.typography.bodyMedium)
+            val notes = release.notes.lines()
+                .map { it.trim().trimStart('#', '*', '-', ' ') }
+                .filter { it.isNotBlank() && !it.startsWith("[") }
+                .take(4)
+                .joinToString("\n")
+            if (notes.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(notes, style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Ladda ner APK-filen och öppna den för att installera. Din historik finns kvar.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row {
+                Button(onClick = onDownload) { Text("Ladda ner") }
+                Spacer(Modifier.width(8.dp))
+                TextButton(onClick = onLater) { Text("Senare") }
+            }
+        }
     }
 }
 

@@ -24,12 +24,26 @@ Notiserna läggs om automatiskt efter omstart av telefonen. All data sparas bara
 
 ## Installera
 
-1. Gå till fliken **Actions** i GitHub-repot, öppna senaste körningen av *Bygg APK* och ladda ner
-   `Piller-appen-apk` (en zip med `Piller-appen.apk`).
-2. Öppna APK-filen på telefonen och tillåt installation från okänd källa.
+1. Öppna senaste releasen på telefonen:
+   <https://github.com/felixarvid2/Piller-appen/releases/latest/download/Piller-appen.apk>
+   (eller fliken **Releases** i repot).
+2. Öppna APK-filen och tillåt installation från okänd källa.
 3. Tillåt notiser när appen frågar.
 
 Android 8.0 eller senare krävs.
+
+## Uppdateringar
+
+Appen frågar GitHub efter senaste releasen varje gång den startar. Du kan också välja
+**⋮ → Sök efter uppdatering**. Finns en nyare version visas en ruta med knappen **Ladda ner**.
+Öppna den nedladdade filen så installeras den ovanpå den gamla versionen, och historiken finns kvar.
+
+## Göra en release
+
+1. Höj `versionName` (och `versionCode`) i `app/build.gradle.kts`.
+2. Lägg till `docs/releases/vX.Y.Z.md` med vad som är nytt.
+3. Pusha. Arbetsflödet *Release* kör testerna, bygger APK:n, skapar releasen `vX.Y.Z` och bifogar
+   `Piller-appen.apk`. Om du ändrar en befintlig notes-fil uppdateras den releasen.
 
 ## Bygga själv
 
@@ -50,4 +64,5 @@ historiken försvinner.
 | `Store.kt` | Sparar mediciner och doser, standardmediciner |
 | `Reminders.kt` | Larm (AlarmManager), notiser, omschemaläggning efter omstart |
 | `MainActivity.kt` | Gränssnittet (Jetpack Compose, Material 3) |
+| `Updates.kt` | Kollar senaste releasen på GitHub |
 | `Format.kt` | Tider och tidslängder på svenska |
