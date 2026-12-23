@@ -181,7 +181,7 @@ private fun HistoryDay(day: String, doses: List<Dose>, meds: List<Medicine>, onD
                     ) {
                         CapsuleMark(
                             empty = false,
-                            color = med?.let { Hues.of(it).solid } ?: MaterialTheme.colorScheme.outline,
+                            color = med?.let { Hues.of(it).mark() } ?: MaterialTheme.colorScheme.outline,
                             outline = MaterialTheme.colorScheme.outline,
                         )
                         Spacer(Modifier.width(14.dp))

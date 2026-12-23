@@ -149,7 +149,7 @@ fun MedicineCard(
                 DoseRow(
                     taken = count,
                     max = med.maxPerDay,
-                    full = if (ready) hue.on else hue.solid,
+                    full = if (ready) hue.on else hue.mark(),
                     outline = content.copy(alpha = 0.55f),
                     textColor = quiet,
                 )

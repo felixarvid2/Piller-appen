@@ -144,6 +144,10 @@ data class Hue(val name: String, val solid: Color, val on: Color) {
     fun fill(): Color = lerp(
         MaterialTheme.colorScheme.surfaceContainer, solid, if (isSystemInDarkTheme()) 0.38f else 0.22f,
     )
+
+    /** Färgen på en liten kapsel. Ljusare i mörkt läge, annars försvinner blått och lila. */
+    @Composable
+    fun mark(): Color = if (isSystemInDarkTheme()) lerp(solid, Color.White, 0.4f) else solid
 }
 
 object Hues {
