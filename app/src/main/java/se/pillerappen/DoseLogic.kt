@@ -1,12 +1,16 @@
 package se.pillerappen
 
-/** En medicin och hur ofta den får tas. maxPerDay = 0 betyder ingen gräns per dygn. */
+/**
+ * En medicin och hur ofta den får tas. maxPerDay = 0 betyder ingen gräns per dygn.
+ * color är platsen i [Hues.all].
+ */
 data class Medicine(
     val id: String,
     val name: String,
     val intervalMinutes: Int,
     val maxPerDay: Int,
     val note: String = "",
+    val color: Int = 0,
 )
 
 /** En tagen dos. time är millisekunder sedan epoch. */

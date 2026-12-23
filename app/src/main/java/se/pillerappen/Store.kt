@@ -19,6 +19,8 @@ class Store(context: Context) {
                 intervalMinutes = o.getInt("intervalMinutes"),
                 maxPerDay = o.optInt("maxPerDay", 0),
                 note = o.optString("note", ""),
+                // Mediciner sparade före version 1.1 saknar färg.
+                color = o.optInt("color", DEFAULTS.firstOrNull { it.id == o.getString("id") }?.color ?: (i % Hues.all.size)),
             )
         }
     }
@@ -33,6 +35,7 @@ class Store(context: Context) {
                     .put("intervalMinutes", it.intervalMinutes)
                     .put("maxPerDay", it.maxPerDay)
                     .put("note", it.note)
+                    .put("color", it.color)
             )
         }
         prefs.edit().putString(KEY_MEDICINES, arr.toString()).apply()
@@ -96,6 +99,7 @@ class Store(context: Context) {
                 intervalMinutes = 4 * 60,
                 maxPerDay = 4,
                 note = "T.ex. Alvedon, Panodil. Vuxna: 500–1000 mg var 4–6 h, högst 4 doser (4 g) per dygn.",
+                color = 0,
             ),
             Medicine(
                 id = "ipren",
@@ -103,6 +107,7 @@ class Store(context: Context) {
                 intervalMinutes = 4 * 60,
                 maxPerDay = 3,
                 note = "Ibuprofen. Vuxna: 200–400 mg var 4–6 h, högst 1200 mg per dygn (3 doser à 400 mg).",
+                color = 1,
             ),
         )
     }
