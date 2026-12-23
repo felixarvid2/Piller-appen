@@ -9,6 +9,11 @@ den igen.
 
 **[Ladda ner Piller-appen.apk](https://github.com/felixarvid2/Piller-appen/releases/latest/download/Piller-appen.apk)** (Android 8.0 eller senare)
 
+<p>
+  <img src="docs/bilder/ljust.png" width="300" alt="Piller-appen i ljust läge: Paracetamol kan tas om 2 h 14 min och Ipren kan tas nu">
+  <img src="docs/bilder/morkt.png" width="300" alt="Samma vy i mörkt läge">
+</p>
+
 ## Det här gör appen
 
 - **Ett tryck per dos.** Varje medicin har ett eget kort med knappen *Jag tog en nu*. Glömde du
