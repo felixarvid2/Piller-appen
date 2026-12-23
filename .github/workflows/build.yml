@@ -1,9 +1,14 @@
 name: Bygg APK
 
+# Bara vid push: en PR från det här repot har redan byggts när grenen pushades,
+# och dubbla byggen gör att Maven Central oftare svarar 429.
 on:
   push:
-  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: bygg-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

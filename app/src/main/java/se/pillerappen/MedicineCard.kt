@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Info
@@ -43,10 +44,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Ett kort per medicin. Medan man väntar fylls kortet från vänster med medicinens färg,
@@ -70,13 +75,14 @@ fun MedicineCard(
     val hue = Hues.of(med)
     val scheme = MaterialTheme.colorScheme
 
-    val progress = if (ready || last == null || next == null || next <= last) 1f
+    val progress = if (ready || last == null || next <= last) 1f
     else ((now - last).toFloat() / (next - last)).coerceIn(0f, 1f)
     val fraction by animateFloatAsState(progress, tween(700), label = "fyllnad")
     val fillColor by animateColorAsState(if (ready) hue.solid else hue.fill(), tween(500), label = "färg")
     val content by animateColorAsState(if (ready) hue.on else scheme.onSurface, tween(500), label = "text")
     val quiet = content.copy(alpha = if (ready) 0.86f else 0.74f)
 
+    val largeText = LocalDensity.current.fontScale >= 1.3f
     var showNote by remember { mutableStateOf(false) }
 
     Surface(
@@ -97,10 +103,18 @@ fun MedicineCard(
                         cornerRadius = CornerRadius(radius),
                     )
                 }
-                .padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 20.dp),
+                .padding(top = 10.dp, bottom = 20.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(med.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Row(Modifier.padding(start = 22.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    med.name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    // Krymper hellre än bryter "Paracetamol" mitt i ordet när systemtexten är stor.
+                    autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 22.sp, stepSize = 1.sp),
+                )
                 if (med.note.isNotBlank()) {
                     IconButton(onClick = { showNote = !showNote }) {
                         Icon(
@@ -113,58 +127,68 @@ fun MedicineCard(
                 CardMenu(hasDose = last != null, tint = quiet, onUndoLast, onEdit, onDelete)
             }
 
-            Spacer(Modifier.height(10.dp))
-            if (ready) {
-                Text("Kan tas nu", style = MaterialTheme.typography.displaySmall)
-            } else {
-                Text("Vänta", style = MaterialTheme.typography.titleMedium, color = quiet)
-                Text(bigDuration(next!! - now), style = MaterialTheme.typography.displayLarge)
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                when {
-                    !ready -> "Kan tas igen ${Format.clock(next!!, now)}"
-                    last != null -> "Senaste dosen togs ${Format.clock(last, now)}"
-                    else -> "Du har inte registrerat någon dos"
-                },
-                style = MaterialTheme.typography.bodyLarge,
-            )
-
-            Spacer(Modifier.height(18.dp))
-            DoseRow(
-                taken = count,
-                max = med.maxPerDay,
-                full = if (ready) hue.on else hue.solid,
-                outline = content.copy(alpha = 0.55f),
-                textColor = quiet,
-            )
-
-            AnimatedVisibility(showNote) {
-                Column(Modifier.padding(top = 14.dp)) {
-                    Text(
-                        "Appen räknar med minst ${Format.interval(med.intervalMinutes)} mellan doserna.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(med.note, style = MaterialTheme.typography.bodyMedium)
+            Column(Modifier.padding(horizontal = 22.dp)) {
+                Spacer(Modifier.height(10.dp))
+                if (ready) {
+                    Text("Kan tas nu", style = MaterialTheme.typography.displaySmall)
+                } else {
+                    Text("Vänta", style = MaterialTheme.typography.titleMedium, color = quiet)
+                    Text(bigDuration(next - now), style = MaterialTheme.typography.displayLarge)
                 }
-            }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    when {
+                        !ready -> "Kan tas igen ${Format.clock(next, now)}"
+                        last != null -> "Senaste dosen togs ${Format.clock(last, now)}"
+                        else -> "Du har inte registrerat någon dos"
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
-            Spacer(Modifier.height(18.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(
-                    onClick = onTakeNow,
-                    modifier = Modifier.weight(1f).heightIn(min = 54.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (ready) hue.on else content.copy(alpha = 0.10f),
-                        contentColor = if (ready) hue.solid else content,
-                    ),
-                ) { Text("Jag tog en nu") }
-                TextButton(
-                    onClick = onOtherTime,
-                    modifier = Modifier.heightIn(min = 54.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = content),
-                ) { Text("Annan tid") }
+                Spacer(Modifier.height(18.dp))
+                DoseRow(
+                    taken = count,
+                    max = med.maxPerDay,
+                    full = if (ready) hue.on else hue.solid,
+                    outline = content.copy(alpha = 0.55f),
+                    textColor = quiet,
+                )
+
+                AnimatedVisibility(showNote) {
+                    Column(Modifier.padding(top = 14.dp)) {
+                        Text(
+                            "Appen räknar med minst ${Format.interval(med.intervalMinutes)} mellan doserna.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(med.note, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+
+                Spacer(Modifier.height(18.dp))
+                val takeColors = ButtonDefaults.buttonColors(
+                    // Täckande färg, annars syns kortets fyllnadskant genom knappen.
+                    containerColor = if (ready) hue.on else lerp(hue.fill(), scheme.onSurface, 0.10f),
+                    contentColor = if (ready) hue.solid else content,
+                )
+                val otherColors = ButtonDefaults.textButtonColors(contentColor = content)
+                if (largeText) {
+                    Button(onTakeNow, Modifier.fillMaxWidth().heightIn(min = 54.dp), colors = takeColors) {
+                        Text("Jag tog en nu")
+                    }
+                    TextButton(onOtherTime, Modifier.fillMaxWidth().heightIn(min = 54.dp), colors = otherColors) {
+                        Text("Annan tid")
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onTakeNow, Modifier.weight(1f).heightIn(min = 54.dp), colors = takeColors) {
+                            Text("Jag tog en nu")
+                        }
+                        TextButton(onOtherTime, Modifier.heightIn(min = 54.dp), colors = otherColors) {
+                            Text("Annan tid")
+                        }
+                    }
+                }
             }
         }
     }
@@ -212,13 +236,15 @@ private fun CardMenu(
 /** Dygnets doser som en tablettkarta: tagna är tomma, resten är kvar. */
 @Composable
 private fun DoseRow(taken: Int, max: Int, full: Color, outline: Color, textColor: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         if (max in 1..6) {
-            repeat(max) { i ->
-                CapsuleMark(empty = i < taken, color = full, outline = outline)
-                Spacer(Modifier.width(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                repeat(max) { i -> CapsuleMark(empty = i < taken, color = full, outline = outline) }
             }
-            Spacer(Modifier.width(6.dp))
         }
         Text(
             when {

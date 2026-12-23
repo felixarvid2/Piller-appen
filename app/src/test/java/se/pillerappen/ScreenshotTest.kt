@@ -61,7 +61,7 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "$PHONE-night")
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
     fun morkt() {
         rule.setContent { Home() }
         shot("morkt")
@@ -115,7 +115,7 @@ class ScreenshotTest {
 
     @Test
     fun dosering() {
-        rule.setContent { Home(meds = meds.take(1)) }
+        rule.setContent { Home(meds = meds.take(1), doses = doses.filter { it.medicineId == "paracetamol" }) }
         rule.onNodeWithContentDescription("Visa dosering").performClick()
         rule.waitForIdle()
         shot("dosering")
