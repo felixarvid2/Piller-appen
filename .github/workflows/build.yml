@@ -28,3 +28,11 @@ jobs:
         with:
           name: Piller-appen-apk
           path: Piller-appen.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skarmbilder
+          path: |
+            app/build/skarmbilder
+            app/build/reports/tests

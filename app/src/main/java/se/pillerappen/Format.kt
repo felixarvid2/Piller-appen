@@ -8,6 +8,7 @@ import java.util.Locale
 
 object Format {
     private val clock = DateTimeFormatter.ofPattern("HH:mm")
+    private val date = DateTimeFormatter.ofPattern("d MMMM", Locale.forLanguageTag("sv"))
     private val dateClock = DateTimeFormatter.ofPattern("d MMM 'kl' HH:mm", Locale.forLanguageTag("sv"))
 
     /** "2 h 14 min", "45 min", "under 1 min". Rundar uppåt till hel minut. */
@@ -37,6 +38,21 @@ object Format {
             today.plusDays(1) -> "i morgon kl $hm"
             today.minusDays(1) -> "i går kl $hm"
             else -> t.format(dateClock)
+        }
+    }
+
+    /** "15:42". */
+    fun time(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        Instant.ofEpochMilli(time).atZone(zone).format(clock)
+
+    /** "I dag", "I går" eller "3 december". */
+    fun day(time: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+        val day = Instant.ofEpochMilli(time).atZone(zone).toLocalDate()
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        return when (day) {
+            today -> "I dag"
+            today.minusDays(1) -> "I går"
+            else -> day.format(date)
         }
     }
 }

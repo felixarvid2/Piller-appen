@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.compose.ui.graphics.toArgb
 
 /** Schemalägger larm och visar notiser när en medicin får tas igen. */
 object Reminders {
@@ -113,6 +114,7 @@ object Reminders {
         )
         val notification = Notification.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_pill)
+            .setColor(Hues.of(med).solid.toArgb())
             .setContentTitle("Nu kan du ta ${med.name} igen")
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
